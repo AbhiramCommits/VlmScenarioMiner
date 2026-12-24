@@ -62,7 +62,16 @@ def main(argv: list[str] | None = None) -> int:
         settings.seed = args.seed
 
     n = args.n if args.n is not None else settings.max_frames
-    frames, source = load_frames(n=n, seed=settings.seed, data_dir=settings.data_dir)
+    if settings.frame_source == "nuscenes" and settings.is_mock():
+        print(
+            "ERROR: the mock backend does not look at images, so its answers on real frames "
+            "would mean nothing. Set VLM_BACKEND=openai.",
+            file=sys.stderr,
+        )
+        return 1
+    frames, source = load_frames(
+        n=n, seed=settings.seed, data_dir=settings.data_dir, source=settings.frame_source
+    )
     if settings.max_frames:
         frames = frames[: settings.max_frames]
 

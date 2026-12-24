@@ -163,7 +163,7 @@ def test_frame_to_dict_serialises_path(synthetic) -> None:
     assert json.dumps(payload)  # JSON-serialisable
 
 
-def test_load_frames_falls_back_to_synthetic(tmp_path: Path) -> None:
+def test_load_frames_defaults_to_synthetic(tmp_path: Path) -> None:
     frames, source = load_frames(n=5, seed=2, data_dir=tmp_path)
     assert source == "synthetic"
     assert len(frames) == 5
@@ -187,18 +187,11 @@ def test_corrupt_hidden_truth_falls_back_to_regeneration(tmp_path: Path) -> None
     assert len(frames) == 4  # regenerated rather than blowing up
 
 
-def test_load_frames_uses_nuscenes_when_present(tmp_path: Path, monkeypatch) -> None:
-    import vsm.datasets as datasets
-
-    sentinel = [Frame("t", "CAM_FRONT", tmp_path / "a.png", 0.0, "s", 0.0, "boston-seaport")]
-
-    def fake_load(root, max_frames=None, camera="CAM_FRONT"):
-        return sentinel
-
-    monkeypatch.setattr(datasets, "load_nuscenes_mini", fake_load)
-    frames, source = load_frames(n=1, data_dir=tmp_path)
-    assert source == "nuscenes"
-    assert frames == sentinel
+def test_missing_nuscenes_is_an_error_not_a_fallback(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError):
+        load_frames(n=1, data_dir=tmp_path, source="nuscenes")
+    with pytest.raises(ValueError, match="FRAME_SOURCE"):
+        load_frames(n=1, data_dir=tmp_path, source="kitti")
 
 
 def test_repo_root_is_absolute() -> None:

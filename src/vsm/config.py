@@ -47,6 +47,13 @@ class Settings:
     vlm_base_url: str | None = None
     openai_api_key: str | None = None
 
+    #: "synthetic" (drawn frames, tests and demo) or "nuscenes" (real frames).
+    frame_source: str = "synthetic"
+    #: Send only the forward road region (as the pipeline does) or the full image.
+    crop_roi: bool = True
+    #: Price of a self-hosted GPU. When set, cost is GPU time instead of token rates.
+    gpu_usd_per_hour: float | None = None
+
     max_frames: int = 120
     workers: int = 8
     temperature: float = 0.0
@@ -97,6 +104,9 @@ def load_settings() -> Settings:
         vlm_model=_env("VLM_MODEL", "gpt-4o-mini") or "gpt-4o-mini",
         vlm_base_url=_env("VLM_BASE_URL"),
         openai_api_key=_env("OPENAI_API_KEY"),
+        frame_source=(_env("FRAME_SOURCE", "synthetic") or "synthetic").lower(),
+        crop_roi=(_env("CROP_ROI", "1") != "0"),
+        gpu_usd_per_hour=float(gpu_price) if (gpu_price := _env("GPU_USD_PER_HOUR")) else None,
         max_frames=_env_int("MAX_FRAMES", 120),
         workers=_env_int("VLM_CONCURRENCY", 8),
         temperature=_env_float("VLM_TEMPERATURE", 0.0),

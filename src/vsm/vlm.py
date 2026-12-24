@@ -4,14 +4,9 @@ Two implementations satisfy the :class:`VLMBackend` protocol:
 
 * :class:`OpenAIVLM` -- any OpenAI-compatible chat-completions endpoint (GPT-4o,
   Gemini via its OpenAI-compat endpoint, Qwen-VL via DashScope, a local vLLM, ...).
-* :class:`MockVLM` -- a deterministic, offline backend used by CI, Docker and the
-  checked-in results. It is *deliberately imperfect* and *deliberately gets better
-  with the prompt version*, so the prompt-iteration experiment in the README shows
-  real movement instead of a flat line.
-
-The mock derives its labels from the synthetic generator's hidden truth plus seeded
-noise, and simulates token counts and latency so the cost/latency machinery is
-exercised on every run.
+* :class:`MockVLM` -- a deterministic, offline stand-in for tests and CI. It takes its
+  labels from the synthetic generator's hidden truth plus seeded mistakes, and never
+  looks at the image or the prompt text. Its scores say nothing about any real model.
 """
 
 from __future__ import annotations
@@ -226,10 +221,10 @@ class OpenAIVLM:
 
 @dataclass(frozen=True, slots=True)
 class MockProfile:
-    """Per-prompt-version behaviour of the mock model.
+    """How often the mock makes each kind of mistake.
 
-    Every rate is the probability that the mock makes that *kind* of mistake on a
-    given frame. Later prompt versions make fewer of them, which is the whole point.
+    One profile serves every prompt version on purpose. The mock cannot read a prompt,
+    so it must not suggest that one prompt is better than another.
     """
 
     miss: float
@@ -241,36 +236,7 @@ class MockProfile:
     base_latency_ms: float
 
 
-MOCK_PROFILES: dict[str, MockProfile] = {
-    "v1": MockProfile(
-        miss=0.32,
-        confusion=0.14,
-        false_fire=0.38,
-        extra_label=0.16,
-        malformed=0.22,
-        confident_share=0.42,
-        base_latency_ms=210.0,
-    ),
-    "v2": MockProfile(
-        miss=0.18,
-        confusion=0.09,
-        false_fire=0.20,
-        extra_label=0.10,
-        malformed=0.10,
-        confident_share=0.68,
-        base_latency_ms=320.0,
-    ),
-    "v3": MockProfile(
-        miss=0.09,
-        confusion=0.05,
-        false_fire=0.09,
-        extra_label=0.06,
-        malformed=0.04,
-        confident_share=0.85,
-        base_latency_ms=430.0,
-    ),
-}
-DEFAULT_PROFILE = MockProfile(
+MOCK_PROFILE = MockProfile(
     miss=0.20,
     confusion=0.10,
     false_fire=0.20,
@@ -293,9 +259,8 @@ class MockVLM:
     """Deterministic, offline VLM stand-in.
 
     Labels are derived from the synthetic generator's hidden truth file plus seeded
-    noise. The noise is *structured*: it produces the same kinds of errors a real
-    model makes (missed hazards, class confusions, false fires on plain road,
-    over-confident guesses) and it decays as the prompt version improves.
+    noise: missed hazards, class confusions, false fires on plain road and malformed
+    answers, so the retry, scoring and reporting code all get exercised.
     """
 
     name = "mock"
@@ -313,7 +278,7 @@ class MockVLM:
         self.truth = truth or {}
         self.seed = seed
         self.sleep = sleep
-        self.profile = MOCK_PROFILES.get(prompt_version, DEFAULT_PROFILE)
+        self.profile = MOCK_PROFILE
 
     # -- helpers -----------------------------------------------------------------
     def _rng(self, user: str) -> random.Random:
@@ -483,7 +448,7 @@ class MockVLM:
 def describe_backends() -> dict[str, str]:
     """Small helper used by the CLI and docs."""
     return {
-        "mock": f"deterministic offline mock; profiles: {sorted(MOCK_PROFILES)}",
+        "mock": "deterministic offline mock for tests; it never looks at the image",
         "openai": "OpenAI-compatible vision endpoint (VLM_BASE_URL / VLM_MODEL / OPENAI_API_KEY)",
     }
 
