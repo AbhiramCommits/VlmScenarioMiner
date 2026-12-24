@@ -47,7 +47,7 @@ classes are not scored.
 v2. Asking once more fixed all but 2 and 14 of them.
 
 **Speed:** 7B handled 1.6 to 1.8 frames per second with 24 parallel requests, about $0.04 for all 404 frames at $0.59
-per GPU hour. 3B handled 2.1 to 2.9.
+per GPU hour. 3B handled 2.1 to 2.9. One request at a time took 3.4 seconds per frame (median of 40 frames).
 
 **Skipping near-duplicates** saves calls but can drop a frame whose label differs from the one kept. At a similarity
 threshold of 0.99 it skips 10 of 404 frames, one with different labels. At 0.95 it skips 96, 12 with different labels.
