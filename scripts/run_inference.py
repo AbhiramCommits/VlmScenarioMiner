@@ -46,6 +46,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+#: More unusable answers than this means that something is broken, not that the model is weak.
+MAX_UNUSABLE = 0.2
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     logging.basicConfig(
@@ -62,7 +66,16 @@ def main(argv: list[str] | None = None) -> int:
         settings.seed = args.seed
 
     n = args.n if args.n is not None else settings.max_frames
-    frames, source = load_frames(n=n, seed=settings.seed, data_dir=settings.data_dir)
+    if settings.frame_source == "nuscenes" and settings.is_mock():
+        print(
+            "ERROR: the mock backend does not look at images, so its answers on real frames "
+            "would mean nothing. Set VLM_BACKEND=openai.",
+            file=sys.stderr,
+        )
+        return 1
+    frames, source = load_frames(
+        n=n, seed=settings.seed, data_dir=settings.data_dir, source=settings.frame_source
+    )
     if settings.max_frames:
         frames = frames[: settings.max_frames]
 
@@ -103,6 +116,14 @@ def main(argv: list[str] | None = None) -> int:
     print(f"wall clock        : {report.wall_clock_s:.2f} s ({report.throughput_fps:.2f} frames/s)")
     print(f"artifacts         : {report.predictions_path}")
     print(json.dumps({"run_meta": str(settings.run_dir(report.prompt_version) / args.meta_name)}))
+    unusable = report.schema_failures_unrecovered
+    if unusable > MAX_UNUSABLE * max(report.n_frames_processed, 1):
+        print(
+            f"ERROR: {unusable} of {report.n_frames_processed} answers could not be read, so this run "
+            "says nothing about the model. Look at raw_text in the predictions.",
+            file=sys.stderr,
+        )
+        return 1
     return 0
 
 

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
@@ -83,8 +84,10 @@ class RunReport:
         return asdict(self)
 
 
-def encode_frame(frame: Frame) -> tuple[str, bytes, tuple[int, int, int, int]]:
-    """Read a frame, crop the forward ROI, and JPEG-encode it.
+def encode_frame(
+    frame: Frame, crop_roi: bool = True
+) -> tuple[str, bytes, tuple[int, int, int, int]]:
+    """Read a frame, crop the forward ROI (unless told not to), and JPEG-encode it.
 
     Returns ``(base64_jpeg, raw_jpeg_bytes, roi_box)``.
     """
@@ -93,7 +96,10 @@ def encode_frame(frame: Frame) -> tuple[str, bytes, tuple[int, int, int, int]]:
     image = cv2.imread(str(frame.image_path))
     if image is None:
         raise FileNotFoundError(f"could not read frame image: {frame.image_path}")
-    roi, box = crop_region_of_interest(image)
+    if crop_roi:
+        roi, box = crop_region_of_interest(image)
+    else:
+        roi, box = image, (0, 0, image.shape[1], image.shape[0])
     ok, buffer = cv2.imencode(".jpg", roi, [int(cv2.IMWRITE_JPEG_QUALITY), JPEG_QUALITY])
     if not ok:  # pragma: no cover - only on malformed input
         raise RuntimeError(f"JPEG encode failed for {frame.frame_id}")
@@ -193,14 +199,17 @@ def run_batch(
     model_latencies: list[float] = []
     records: list[dict[str, object]] = []
     n_labels = 0
+    totals_lock = threading.Lock()
 
     def process(frame: Frame) -> dict[str, object]:
         nonlocal prompt_tokens, completion_tokens, schema_failures, schema_unrecovered
         nonlocal retries_recovered, n_labels
         frame_start = time.perf_counter()
 
-        image_b64, image_bytes, roi_box = encode_frame(frame)
-        key = ResponseCache.key(prompt_version, backend.model, image_bytes)
+        image_b64, image_bytes, roi_box = encode_frame(frame, settings.crop_roi)
+        system, user = render(prompt, frame)
+        request = f"{settings.temperature}\n{system}\n{user}"
+        key = ResponseCache.key(prompt_version, backend.model, image_bytes, request)
         entry = cache.get(key)
 
         if entry is not None:
@@ -218,7 +227,6 @@ def run_batch(
             call_latency = 0.0
         else:
             from_cache = False
-            system, user = render(prompt, frame)
             outcome: InferenceOutcome = complete_with_validation(
                 backend, system, user, image_b64, max_repair_attempts=1
             )
@@ -249,20 +257,20 @@ def run_batch(
         labels = [label.model_dump() for label in detection.labels] if detection else []
         max_conf = max((float(label["confidence"]) for label in labels), default=0.0)
 
-        # Aggregation happens on the worker thread but each statement is atomic under
-        # the GIL, and every value is an int/float/list append.
-        prompt_tokens += usage.prompt_tokens
-        completion_tokens += usage.completion_tokens
-        n_labels += len(labels)
-        latencies.append(frame_ms)
-        if call_latency:
-            model_latencies.append(call_latency)
-        if not first_attempt_valid:
-            schema_failures += 1
-            if detection is not None:
-                retries_recovered += 1
-        if detection is None:
-            schema_unrecovered += 1
+        # `x += y` is a read and a write, so worker threads need the lock.
+        with totals_lock:
+            prompt_tokens += usage.prompt_tokens
+            completion_tokens += usage.completion_tokens
+            n_labels += len(labels)
+            latencies.append(frame_ms)
+            if call_latency:
+                model_latencies.append(call_latency)
+            if not first_attempt_valid:
+                schema_failures += 1
+                if detection is not None:
+                    retries_recovered += 1
+            if detection is None:
+                schema_unrecovered += 1
 
         logger.info(
             "frame=%s labels=%s conf=%.2f cache=%s schema_retries=%d frame_ms=%.1f",
@@ -298,6 +306,7 @@ def run_batch(
             "completion_tokens": usage.completion_tokens,
             "roi_box": list(roi_box),
             "error": error,
+            "raw_text": text if detection is None else "",
         }
 
     workers = max(1, min(settings.workers, len(kept_frames) or 1))
@@ -309,6 +318,12 @@ def run_batch(
     wall_clock = time.perf_counter() - wall_start
     usage_total = Usage(prompt_tokens, completion_tokens)
     cost = cost_breakdown(usage_total, backend.model)
+    if settings.gpu_usd_per_hour is not None:
+        cost = {
+            "basis": "GPU time",
+            "gpu_usd_per_hour": settings.gpu_usd_per_hour,
+            "estimated_cost_usd": settings.gpu_usd_per_hour * inference_seconds / 3600,
+        }
     n_processed = len(records)
 
     run_dir = settings.run_dir(prompt_version)

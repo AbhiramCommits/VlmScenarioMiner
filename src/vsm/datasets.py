@@ -1,6 +1,6 @@
-"""Frame loaders: nuScenes mini (if present) and a deterministic synthetic fallback.
+"""Frame loaders: real nuScenes mini frames, or drawn frames for tests and the demo.
 
-The synthetic generator is the backbone of the zero-dependency demo: it renders
+The synthetic generator needs no download: it renders
 640x360 dashcam-like frames with OpenCV primitives, one visual motif per scenario
 class, and records the generator's true class in
 ``data/synthetic/ground_truth_hidden.json``. That hidden file is used *only* by the
@@ -412,54 +412,14 @@ def load_hidden_truth(out_dir: Path | None = None) -> dict[str, str]:
 # --------------------------------------------------------------------------------------
 
 
-def load_nuscenes_mini(
-    root: Path, max_frames: int | None = None, camera: str = "CAM_FRONT"
-) -> list[Frame]:
-    """Load front-camera keyframes from a nuScenes mini tree.
+def load_nuscenes_mini(root: Path, max_frames: int | None = None) -> list[Frame]:
+    """Front-camera keyframes of nuScenes mini, spread evenly when ``max_frames`` is set."""
+    from vsm.nuscenes_data import NuScenesTables
 
-    Requires ``nuscenes-devkit`` and a ``v1.0-mini`` split under ``root`` (i.e.
-    ``root/v1.0-mini/`` plus ``root/samples/CAM_FRONT/*``). Raises ``FileNotFoundError``
-    if the tree is not present so callers can fall back to synthetic data.
-    """
-    root = Path(root)
-    version_dir = root / "v1.0-mini"
-    if not version_dir.exists():
-        raise FileNotFoundError(f"no v1.0-mini under {root}")
-
-    from nuscenes.nuscenes import NuScenes  # imported lazily: optional dependency
-
-    nusc = NuScenes(version="v1.0-mini", dataroot=str(root), verbose=False)
-    frames: list[Frame] = []
-    for sample in nusc.sample:
-        data = nusc.get("sample_data", sample["data"][camera])
-        ego_pose = nusc.get("ego_pose", data["ego_pose_token"])
-        velocity = nusc.box_velocity(str(sample["token"]))[:2]
-        speed = float(np.linalg.norm(velocity)) if velocity is not None else 0.0
-        scene = nusc.get("scene", sample["scene_token"])
-        log = nusc.get("log", scene["log_token"])
-        frames.append(
-            Frame(
-                frame_id=str(sample["token"]),
-                camera=camera,
-                image_path=root / data["filename"],
-                timestamp=float(data["timestamp"]) / 1e6,
-                scene_id=str(scene["name"]),
-                ego_speed_mps=round(speed, 3),
-                location=str(log["location"]),
-                true_class=None,
-                width=int(data["width"]),
-                height=int(data["height"]),
-                metadata={
-                    "nuscenes": True,
-                    "sample_token": str(sample["token"]),
-                    "ego_translation": list(ego_pose["translation"]),
-                },
-            )
-        )
-        if max_frames is not None and len(frames) >= max_frames:
-            break
-    frames.sort(key=lambda f: f.timestamp)
-    return frames
+    frames = NuScenesTables(root).frames()
+    if max_frames is None or max_frames >= len(frames):
+        return frames
+    return [frames[i * len(frames) // max_frames] for i in range(max_frames)]
 
 
 def load_frames(
@@ -467,15 +427,16 @@ def load_frames(
     seed: int = 0,
     data_dir: Path | None = None,
     max_frames: int | None = None,
+    source: str = "synthetic",
 ) -> tuple[list[Frame], str]:
-    """Load nuScenes mini when available, otherwise (re)generate synthetic frames.
+    """Load ``source`` frames: ``"nuscenes"`` (real) or ``"synthetic"`` (drawn).
 
-    Returns ``(frames, source)`` where source is ``"nuscenes"`` or ``"synthetic"``.
+    A missing nuScenes copy is an error. It never falls back to drawn frames, so a run
+    on real data cannot turn into a synthetic one without anybody noticing.
     """
     data_dir = Path(data_dir) if data_dir is not None else Path("data")
-    try:
-        frames = load_nuscenes_mini(data_dir / "nuscenes", max_frames=max_frames or n)
-        return frames, "nuscenes"
-    except (FileNotFoundError, ImportError, ModuleNotFoundError):
-        frames = load_synthetic(n=n, seed=seed, out_dir=data_dir / "synthetic")
-        return frames, "synthetic"
+    if source == "nuscenes":
+        return load_nuscenes_mini(data_dir / "nuscenes", max_frames=max_frames or n), source
+    if source != "synthetic":
+        raise ValueError(f"unknown FRAME_SOURCE={source!r}; expected 'nuscenes' or 'synthetic'")
+    return load_synthetic(n=n, seed=seed, out_dir=data_dir / "synthetic"), source

@@ -1,6 +1,7 @@
 """Content-addressed response cache.
 
-Key = sha256(prompt_version + model + image bytes). The cache stores the raw model
+Key = sha256(prompt version + model + image bytes + the exact prompt and sampling
+settings), so editing a prompt file never returns answers to its old text. The cache stores the raw model
 text plus its usage counters, so a cache hit reproduces the exact same prediction
 (and the exact same cost accounting) without touching the network.
 
@@ -92,13 +93,15 @@ class ResponseCache:
         self._lock = threading.Lock()
 
     @staticmethod
-    def key(prompt_version: str, model: str, image_bytes: bytes) -> str:
+    def key(prompt_version: str, model: str, image_bytes: bytes, request: str = "") -> str:
         digest = hashlib.sha256()
         digest.update(prompt_version.encode("utf-8"))
         digest.update(b"\x00")
         digest.update(model.encode("utf-8"))
         digest.update(b"\x00")
         digest.update(image_bytes)
+        digest.update(b"\x00")
+        digest.update(request.encode("utf-8"))
         return digest.hexdigest()
 
     def path_for(self, key: str) -> Path:

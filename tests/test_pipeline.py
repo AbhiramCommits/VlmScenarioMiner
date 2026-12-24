@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import dataclasses
 import json
 
 import pytest
@@ -12,9 +13,9 @@ from vsm.config import Settings
 from vsm.datasets import Frame, load_hidden_truth, load_synthetic
 from vsm.pipeline import build_backend, encode_frame, load_predictions, load_run_meta, run_batch
 from vsm.prompts import load_prompt, render
-from vsm.taxonomy import HAZARD_CLASSES, validate_response
+from vsm.taxonomy import validate_response
 from vsm.vlm import (
-    MOCK_PROFILES,
+    MOCK_PROFILE,
     InferenceOutcome,
     MockVLM,
     VLMResult,
@@ -369,33 +370,32 @@ def test_mock_is_deterministic(frame_set) -> None:
     assert a.completion_tokens == b.completion_tokens
 
 
-def test_mock_improves_with_prompt_version(frame_set) -> None:
-    """v1 must make strictly more mistakes than v3 on the same frame set."""
+def test_mock_does_not_favour_any_prompt_version() -> None:
+    profiles = {v: MockVLM(prompt_version=v).profile for v in ("v1", "v2", "v3")}
+    assert profiles["v1"] == profiles["v2"] == profiles["v3"]
+
+
+def test_editing_a_prompt_invalidates_its_cached_answers(frame_set) -> None:
     settings, frames = frame_set
-    truth = load_hidden_truth(settings.synthetic_dir)
-    stats: dict[str, dict[str, int]] = {}
-    for version in ("v1", "v3"):
-        backend = MockVLM(prompt_version=version, truth=truth, sleep=False)
-        prompt = load_prompt(version)
-        misses = false_fires = malformed = 0
-        for frame in frames:
-            system, user = render(prompt, frame)
-            result = backend.complete(system, user, "b64")
-            try:
-                detection = validate_response(result.text)
-            except Exception:
-                malformed += 1
-                continue
-            predicted = detection.class_names()
-            truth_class = truth[frame.frame_id]
-            if truth_class in HAZARD_CLASSES and not predicted:
-                misses += 1
-            if truth_class not in HAZARD_CLASSES and predicted:
-                false_fires += 1
-        stats[version] = {"misses": misses, "false_fires": false_fires, "malformed": malformed}
-    assert stats["v3"]["malformed"] <= stats["v1"]["malformed"]
-    assert stats["v3"]["misses"] < stats["v1"]["misses"]
-    assert stats["v3"]["false_fires"] < stats["v1"]["false_fires"]
+    prompt = load_prompt("v1")
+    first = run_batch(frames, "v1", settings, prompt=prompt, use_dedup=False, write_outputs=False)
+    edited = dataclasses.replace(prompt, system=prompt.system + " Look twice.")
+    second = run_batch(frames, "v1", settings, prompt=edited, use_dedup=False, write_outputs=False)
+    assert first.cache_hits == 0
+    assert second.cache_hits == 0
+
+
+def test_full_frame_is_sent_when_cropping_is_off(frame_set) -> None:
+    _, frames = frame_set
+    assert encode_frame(frames[0], crop_roi=False)[2] == (0, 0, 640, 360)
+
+
+def test_gpu_price_replaces_token_rates(frame_set) -> None:
+    settings, frames = frame_set
+    settings = dataclasses.replace(settings, gpu_usd_per_hour=3600.0)
+    report = run_batch(frames, "v1", settings, use_dedup=False, write_outputs=False)
+    assert report.cost["basis"] == "GPU time"
+    assert report.est_cost_usd == pytest.approx(report.inference_s, abs=0.01)
 
 
 def test_mock_latency_and_tokens_are_simulated(frame_set) -> None:
@@ -406,7 +406,7 @@ def test_mock_latency_and_tokens_are_simulated(frame_set) -> None:
     result = backend.complete(system, user, "b64")
     assert result.prompt_tokens >= 800  # image tokens
     assert result.completion_tokens > 0
-    assert result.latency_ms >= MOCK_PROFILES["v1"].base_latency_ms
+    assert result.latency_ms >= MOCK_PROFILE.base_latency_ms
     assert result.backend == "mock"
 
 

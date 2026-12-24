@@ -8,8 +8,7 @@ import pytest
 
 from vsm.taxonomy import HAZARD_CLASSES
 from vsm.vlm import (
-    DEFAULT_PROFILE,
-    MOCK_PROFILES,
+    MOCK_PROFILE,
     REPAIR_MARKER,
     InferenceOutcome,
     MockVLM,
@@ -19,19 +18,6 @@ from vsm.vlm import (
     complete_with_validation,
     describe_backends,
 )
-
-
-def test_mock_uses_the_version_profile() -> None:
-    assert MockVLM(prompt_version="v1", sleep=False).profile is MOCK_PROFILES["v1"]
-    assert MockVLM(prompt_version="v9", sleep=False).profile is DEFAULT_PROFILE
-    # Later versions must be strictly better on every injected error rate.
-    for worse, better in (("v1", "v2"), ("v2", "v3")):
-        a, b = MOCK_PROFILES[worse], MOCK_PROFILES[better]
-        assert b.miss < a.miss
-        assert b.confusion < a.confusion
-        assert b.false_fire < a.false_fire
-        assert b.malformed < a.malformed
-        assert b.confident_share > a.confident_share
 
 
 def test_frame_id_extraction() -> None:
@@ -45,7 +31,7 @@ def test_mock_tokens_and_latency_are_simulated() -> None:
     assert isinstance(result, VLMResult)
     assert result.prompt_tokens > 800
     assert result.completion_tokens >= 8
-    assert result.latency_ms >= MOCK_PROFILES["v2"].base_latency_ms
+    assert result.latency_ms >= MOCK_PROFILE.base_latency_ms
     assert result.backend == "mock"
     assert result.usage.total_tokens == result.prompt_tokens + result.completion_tokens
 

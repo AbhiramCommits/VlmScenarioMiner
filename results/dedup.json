@@ -1,0 +1,36 @@
+{
+ "frames": 404,
+ "pretrained": true,
+ "thresholds": [
+  {
+   "threshold": 0.9,
+   "dropped": 240,
+   "different_labels": 46
+  },
+  {
+   "threshold": 0.93,
+   "dropped": 164,
+   "different_labels": 21
+  },
+  {
+   "threshold": 0.95,
+   "dropped": 96,
+   "different_labels": 12
+  },
+  {
+   "threshold": 0.97,
+   "dropped": 36,
+   "different_labels": 4
+  },
+  {
+   "threshold": 0.98,
+   "dropped": 17,
+   "different_labels": 0
+  },
+  {
+   "threshold": 0.99,
+   "dropped": 10,
+   "different_labels": 1
+  }
+ ]
+}
