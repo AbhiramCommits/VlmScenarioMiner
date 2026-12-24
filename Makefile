@@ -1,4 +1,4 @@
-# VlmScenarioMiner -- one command to regenerate every number in the README: `make repro`
+# `make repro` runs the whole pipeline on drawn frames with the mock model. README results: scripts/run_real_models.sh
 PYTHON ?= python3.11
 PROMPT_VERSIONS ?= v1 v2 v3
 MAX_FRAMES ?= 120
@@ -37,7 +37,7 @@ run-all: ## Run every prompt version (v1, v2, v3) over the frame set
 		$(PYTHON) scripts/run_inference.py --prompt-version $$version --seed $(SEED) || exit 1; \
 	done
 
-repro: cold-cache data labels run-all rerun eval store ## Regenerate every number in the README
+repro: cold-cache data labels run-all rerun eval store ## Run the whole pipeline with the mock model (a smoke test)
 	@echo
 	@echo "repro complete: artifacts in out/runs, out/eval, out/store"
 

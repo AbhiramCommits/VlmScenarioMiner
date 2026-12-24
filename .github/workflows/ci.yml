@@ -7,7 +7,6 @@ on:
   workflow_dispatch:
 
 env:
-  # The whole pipeline runs with zero credentials; CI must never need secrets.
   VLM_BACKEND: mock
   PYTHONPATH: src
   MPLBACKEND: Agg
@@ -52,7 +51,7 @@ jobs:
           if-no-files-found: ignore
 
   repro:
-    name: make repro (end to end, mock backend)
+    name: whole pipeline with the mock model
     runs-on: ubuntu-latest
     needs: lint-and-test
     env:
@@ -72,7 +71,7 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Regenerate data, label, run all prompt versions, evaluate, export
         run: make repro
-      - name: Show headline metrics
+      - name: Show the metrics (they describe the mock, not a model)
         run: |
           echo "--- metrics.md ---"
           cat out/eval/metrics.md
