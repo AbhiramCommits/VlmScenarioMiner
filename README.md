@@ -43,6 +43,9 @@ What this shows:
 An emergency vehicle never appears in these ten drives, and nuScenes does not annotate changed road layouts, so those two
 classes are not scored.
 
+**Valid JSON:** the first answer fitted the schema on every frame, except for 3 of 404 with 7B v1 and 60 of 404 with 3B
+v2. Asking once more fixed all but 2 and 14 of them.
+
 **Speed:** 7B handled 1.6 to 1.8 frames per second with 24 parallel requests, about $0.04 for all 404 frames at $0.59
 per GPU hour. 3B handled 2.1 to 2.9.
 
@@ -58,6 +61,15 @@ Files: [summary](results/summary.json), [answers](results/runs), [reference labe
 frame -> crop to the road -> skip near-duplicates -> prompt vN -> model -> check JSON, ask again once -> cache
       -> predictions.jsonl -> scores
                            -> Parquet, one folder per class -> DuckDB
+```
+
+An answer from 7B with v3 (`bbox_hint` is the model's guess and is never checked):
+
+```json
+{"frame_id": "9813c23a5f1448b09bb7910fea9baf20",
+ "labels": [{"class_name": "construction_zone", "confidence": 0.85, "bbox_hint": [648, 200, 716, 245],
+             "evidence": "orange and white barriers blocking the right lane"}],
+ "notes": "barriers clearly block the right lane, indicating ongoing construction"}
 ```
 
 A run stops with an error if more than 20% of the answers cannot be read.
