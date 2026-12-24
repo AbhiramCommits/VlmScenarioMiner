@@ -1,0 +1,737 @@
+{
+ "frames": 404,
+ "scenes": 10,
+ "hand_labelled": 0,
+ "runs": {
+  "qwen-3b": {
+   "prompts": {
+    "v1": {
+     "meta": {
+      "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+      "n_frames_processed": 404,
+      "schema_failure_rate": 0.0,
+      "schema_failures": 0,
+      "schema_failures_unrecovered": 0,
+      "total_prompt_tokens": 574864,
+      "total_completion_tokens": 53527,
+      "model_p50_latency_ms": 7963.149,
+      "inference_s": 140.513,
+      "inference_fps": 2.875,
+      "est_cost_usd": 0.023028
+     },
+     "frames_flagged": {
+      "construction_zone": 197,
+      "emergency_vehicle": 10,
+      "occluded_pedestrian": 0,
+      "road_change": 198
+     },
+     "reference": {
+      "construction_zone": {
+       "tp": 75,
+       "fp": 81,
+       "fn": 12,
+       "tn": 167,
+       "precision": 0.4808,
+       "precision_ci": [
+        0.0972,
+        0.7962
+       ],
+       "recall": 0.8621,
+       "recall_ci": [
+        0.5,
+        1.0
+       ],
+       "f1": 0.6173,
+       "f1_ci": [
+        0.171,
+        0.8551
+       ]
+      },
+      "emergency_vehicle": {
+       "tp": 0,
+       "fp": 10,
+       "fn": 0,
+       "tn": 394,
+       "precision": 0.0,
+       "precision_ci": [
+        0.0,
+        0.0
+       ],
+       "recall": null,
+       "recall_ci": null,
+       "f1": null,
+       "f1_ci": null
+      },
+      "occluded_pedestrian": {
+       "tp": 0,
+       "fp": 0,
+       "fn": 34,
+       "tn": 228,
+       "precision": null,
+       "precision_ci": null,
+       "recall": 0.0,
+       "recall_ci": [
+        0.0,
+        0.0
+       ],
+       "f1": 0.0,
+       "f1_ci": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "evidence_copied_from_prompt": {
+      "construction_zone": {
+       "labels": 197,
+       "copied": 0
+      },
+      "occluded_pedestrian": {
+       "labels": 0,
+       "copied": 0
+      }
+     }
+    },
+    "v2": {
+     "meta": {
+      "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+      "n_frames_processed": 404,
+      "schema_failure_rate": 0.148515,
+      "schema_failures": 60,
+      "schema_failures_unrecovered": 14,
+      "total_prompt_tokens": 1082340,
+      "total_completion_tokens": 58745,
+      "model_p50_latency_ms": 10748.383,
+      "inference_s": 191.715,
+      "inference_fps": 2.107,
+      "est_cost_usd": 0.03142
+     },
+     "frames_flagged": {
+      "construction_zone": 346,
+      "emergency_vehicle": 1,
+      "occluded_pedestrian": 0,
+      "road_change": 0
+     },
+     "reference": {
+      "construction_zone": {
+       "tp": 86,
+       "fp": 201,
+       "fn": 1,
+       "tn": 47,
+       "precision": 0.2997,
+       "precision_ci": [
+        0.0689,
+        0.5952
+       ],
+       "recall": 0.9885,
+       "recall_ci": [
+        0.9443,
+        1.0
+       ],
+       "f1": 0.4599,
+       "f1_ci": [
+        0.1346,
+        0.7466
+       ]
+      },
+      "emergency_vehicle": {
+       "tp": 0,
+       "fp": 1,
+       "fn": 0,
+       "tn": 403,
+       "precision": 0.0,
+       "precision_ci": [
+        0.0,
+        0.0
+       ],
+       "recall": null,
+       "recall_ci": null,
+       "f1": null,
+       "f1_ci": null
+      },
+      "occluded_pedestrian": {
+       "tp": 0,
+       "fp": 0,
+       "fn": 34,
+       "tn": 228,
+       "precision": null,
+       "precision_ci": null,
+       "recall": 0.0,
+       "recall_ci": [
+        0.0,
+        0.0
+       ],
+       "f1": 0.0,
+       "f1_ci": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "evidence_copied_from_prompt": {
+      "construction_zone": {
+       "labels": 346,
+       "copied": 346
+      },
+      "occluded_pedestrian": {
+       "labels": 0,
+       "copied": 0
+      }
+     }
+    },
+    "v3": {
+     "meta": {
+      "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+      "n_frames_processed": 404,
+      "schema_failure_rate": 0.0,
+      "schema_failures": 0,
+      "schema_failures_unrecovered": 0,
+      "total_prompt_tokens": 1100468,
+      "total_completion_tokens": 48606,
+      "model_p50_latency_ms": 10682.228,
+      "inference_s": 179.451,
+      "inference_fps": 2.251,
+      "est_cost_usd": 0.02941
+     },
+     "frames_flagged": {
+      "construction_zone": 166,
+      "emergency_vehicle": 2,
+      "occluded_pedestrian": 0,
+      "road_change": 49
+     },
+     "reference": {
+      "construction_zone": {
+       "tp": 76,
+       "fp": 66,
+       "fn": 11,
+       "tn": 182,
+       "precision": 0.5352,
+       "precision_ci": [
+        0.1235,
+        0.8301
+       ],
+       "recall": 0.8736,
+       "recall_ci": [
+        0.5789,
+        1.0
+       ],
+       "f1": 0.6638,
+       "f1_ci": [
+        0.2169,
+        0.8766
+       ]
+      },
+      "emergency_vehicle": {
+       "tp": 0,
+       "fp": 2,
+       "fn": 0,
+       "tn": 402,
+       "precision": 0.0,
+       "precision_ci": [
+        0.0,
+        0.0
+       ],
+       "recall": null,
+       "recall_ci": null,
+       "f1": null,
+       "f1_ci": null
+      },
+      "occluded_pedestrian": {
+       "tp": 0,
+       "fp": 0,
+       "fn": 34,
+       "tn": 228,
+       "precision": null,
+       "precision_ci": null,
+       "recall": 0.0,
+       "recall_ci": [
+        0.0,
+        0.0
+       ],
+       "f1": 0.0,
+       "f1_ci": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "evidence_copied_from_prompt": {
+      "construction_zone": {
+       "labels": 166,
+       "copied": 161
+      },
+      "occluded_pedestrian": {
+       "labels": 0,
+       "copied": 0
+      }
+     }
+    }
+   },
+   "comparisons": {
+    "v1-v2": {
+     "construction_zone": {
+      "delta_f1": -0.1574,
+      "ci": [
+       -0.2103,
+       -0.0181
+      ]
+     },
+     "occluded_pedestrian": {
+      "delta_f1": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "v1-v3": {
+     "construction_zone": {
+      "delta_f1": 0.0465,
+      "ci": [
+       -0.0229,
+       0.1193
+      ]
+     },
+     "occluded_pedestrian": {
+      "delta_f1": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "v2-v3": {
+     "construction_zone": {
+      "delta_f1": 0.2039,
+      "ci": [
+       0.0771,
+       0.2615
+      ]
+     },
+     "occluded_pedestrian": {
+      "delta_f1": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "agreement": {
+    "v1-v2": 0.4629,
+    "v1-v3": 0.4282,
+    "v2-v3": 0.5149
+   }
+  },
+  "qwen-7b": {
+   "prompts": {
+    "v1": {
+     "meta": {
+      "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+      "n_frames_processed": 404,
+      "schema_failure_rate": 0.007426,
+      "schema_failures": 3,
+      "schema_failures_unrecovered": 2,
+      "total_prompt_tokens": 579229,
+      "total_completion_tokens": 57730,
+      "model_p50_latency_ms": 11966.209,
+      "inference_s": 219.437,
+      "inference_fps": 1.841,
+      "est_cost_usd": 0.035963
+     },
+     "frames_flagged": {
+      "construction_zone": 220,
+      "emergency_vehicle": 16,
+      "occluded_pedestrian": 23,
+      "road_change": 6
+     },
+     "reference": {
+      "construction_zone": {
+       "tp": 67,
+       "fp": 117,
+       "fn": 20,
+       "tn": 131,
+       "precision": 0.3641,
+       "precision_ci": [
+        0.0416,
+        0.7705
+       ],
+       "recall": 0.7701,
+       "recall_ci": [
+        0.2368,
+        1.0
+       ],
+       "f1": 0.4945,
+       "f1_ci": [
+        0.0762,
+        0.8035
+       ]
+      },
+      "emergency_vehicle": {
+       "tp": 0,
+       "fp": 16,
+       "fn": 0,
+       "tn": 388,
+       "precision": 0.0,
+       "precision_ci": [
+        0.0,
+        0.0
+       ],
+       "recall": null,
+       "recall_ci": null,
+       "f1": null,
+       "f1_ci": null
+      },
+      "occluded_pedestrian": {
+       "tp": 11,
+       "fp": 1,
+       "fn": 23,
+       "tn": 227,
+       "precision": 0.9167,
+       "precision_ci": [
+        0.0,
+        1.0
+       ],
+       "recall": 0.3235,
+       "recall_ci": [
+        0.0,
+        0.5091
+       ],
+       "f1": 0.4783,
+       "f1_ci": [
+        0.0,
+        0.6667
+       ]
+      }
+     },
+     "evidence_copied_from_prompt": {
+      "construction_zone": {
+       "labels": 220,
+       "copied": 0
+      },
+      "occluded_pedestrian": {
+       "labels": 23,
+       "copied": 0
+      }
+     }
+    },
+    "v2": {
+     "meta": {
+      "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+      "n_frames_processed": 404,
+      "schema_failure_rate": 0.0,
+      "schema_failures": 0,
+      "schema_failures_unrecovered": 0,
+      "total_prompt_tokens": 940888,
+      "total_completion_tokens": 36854,
+      "model_p50_latency_ms": 14092.678,
+      "inference_s": 242.189,
+      "inference_fps": 1.668,
+      "est_cost_usd": 0.039692
+     },
+     "frames_flagged": {
+      "construction_zone": 47,
+      "emergency_vehicle": 0,
+      "occluded_pedestrian": 2,
+      "road_change": 0
+     },
+     "reference": {
+      "construction_zone": {
+       "tp": 44,
+       "fp": 2,
+       "fn": 43,
+       "tn": 246,
+       "precision": 0.9565,
+       "precision_ci": [
+        0.375,
+        1.0
+       ],
+       "recall": 0.5057,
+       "recall_ci": [
+        0.0566,
+        0.7179
+       ],
+       "f1": 0.6617,
+       "f1_ci": [
+        0.1051,
+        0.8235
+       ]
+      },
+      "emergency_vehicle": {
+       "tp": 0,
+       "fp": 0,
+       "fn": 0,
+       "tn": 404,
+       "precision": null,
+       "precision_ci": null,
+       "recall": null,
+       "recall_ci": null,
+       "f1": null,
+       "f1_ci": null
+      },
+      "occluded_pedestrian": {
+       "tp": 1,
+       "fp": 0,
+       "fn": 33,
+       "tn": 228,
+       "precision": 1.0,
+       "precision_ci": [
+        1.0,
+        1.0
+       ],
+       "recall": 0.0294,
+       "recall_ci": [
+        0.0,
+        0.0833
+       ],
+       "f1": 0.0571,
+       "f1_ci": [
+        0.0,
+        0.1538
+       ]
+      }
+     },
+     "evidence_copied_from_prompt": {
+      "construction_zone": {
+       "labels": 47,
+       "copied": 40
+      },
+      "occluded_pedestrian": {
+       "labels": 2,
+       "copied": 2
+      }
+     }
+    },
+    "v3": {
+     "meta": {
+      "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+      "n_frames_processed": 404,
+      "schema_failure_rate": 0.0,
+      "schema_failures": 0,
+      "schema_failures_unrecovered": 0,
+      "total_prompt_tokens": 1100468,
+      "total_completion_tokens": 25204,
+      "model_p50_latency_ms": 14239.092,
+      "inference_s": 250.032,
+      "inference_fps": 1.616,
+      "est_cost_usd": 0.040977
+     },
+     "frames_flagged": {
+      "construction_zone": 49,
+      "emergency_vehicle": 0,
+      "occluded_pedestrian": 1,
+      "road_change": 0
+     },
+     "reference": {
+      "construction_zone": {
+       "tp": 47,
+       "fp": 2,
+       "fn": 40,
+       "tn": 246,
+       "precision": 0.9592,
+       "precision_ci": [
+        0.4286,
+        1.0
+       ],
+       "recall": 0.5402,
+       "recall_ci": [
+        0.0566,
+        0.7949
+       ],
+       "f1": 0.6912,
+       "f1_ci": [
+        0.1031,
+        0.8652
+       ]
+      },
+      "emergency_vehicle": {
+       "tp": 0,
+       "fp": 0,
+       "fn": 0,
+       "tn": 404,
+       "precision": null,
+       "precision_ci": null,
+       "recall": null,
+       "recall_ci": null,
+       "f1": null,
+       "f1_ci": null
+      },
+      "occluded_pedestrian": {
+       "tp": 0,
+       "fp": 0,
+       "fn": 34,
+       "tn": 228,
+       "precision": null,
+       "precision_ci": null,
+       "recall": 0.0,
+       "recall_ci": [
+        0.0,
+        0.0
+       ],
+       "f1": 0.0,
+       "f1_ci": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "evidence_copied_from_prompt": {
+      "construction_zone": {
+       "labels": 49,
+       "copied": 12
+      },
+      "occluded_pedestrian": {
+       "labels": 1,
+       "copied": 1
+      }
+     }
+    }
+   },
+   "comparisons": {
+    "v1-v2": {
+     "construction_zone": {
+      "delta_f1": 0.1672,
+      "ci": [
+       -0.1337,
+       0.4574
+      ]
+     },
+     "occluded_pedestrian": {
+      "delta_f1": -0.4211,
+      "ci": [
+       -0.6364,
+       0.0
+      ]
+     }
+    },
+    "v1-v3": {
+     "construction_zone": {
+      "delta_f1": 0.1967,
+      "ci": [
+       -0.1068,
+       0.4901
+      ]
+     },
+     "occluded_pedestrian": {
+      "delta_f1": -0.4783,
+      "ci": [
+       -0.6667,
+       0.0
+      ]
+     }
+    },
+    "v2-v3": {
+     "construction_zone": {
+      "delta_f1": 0.0295,
+      "ci": [
+       -0.0148,
+       0.0557
+      ]
+     },
+     "occluded_pedestrian": {
+      "delta_f1": -0.0571,
+      "ci": [
+       -0.1538,
+       0.0
+      ]
+     }
+    }
+   },
+   "agreement": {
+    "v1-v2": 0.5198,
+    "v1-v3": 0.5297,
+    "v2-v3": 0.9827
+   }
+  },
+  "qwen-7b-full-image": {
+   "prompts": {
+    "v2": {
+     "meta": {
+      "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+      "n_frames_processed": 404,
+      "schema_failure_rate": 0.0,
+      "schema_failures": 0,
+      "schema_failures_unrecovered": 0,
+      "total_prompt_tokens": 1224496,
+      "total_completion_tokens": 37527,
+      "model_p50_latency_ms": 18896.303,
+      "inference_s": 324.266,
+      "inference_fps": 1.246,
+      "est_cost_usd": 0.053144
+     },
+     "frames_flagged": {
+      "construction_zone": 56,
+      "emergency_vehicle": 0,
+      "occluded_pedestrian": 0,
+      "road_change": 0
+     },
+     "reference": {
+      "construction_zone": {
+       "tp": 49,
+       "fp": 1,
+       "fn": 38,
+       "tn": 247,
+       "precision": 0.98,
+       "precision_ci": [
+        0.6,
+        1.0
+       ],
+       "recall": 0.5632,
+       "recall_ci": [
+        0.0566,
+        0.8462
+       ],
+       "f1": 0.7153,
+       "f1_ci": [
+        0.1071,
+        0.896
+       ]
+      },
+      "emergency_vehicle": {
+       "tp": 0,
+       "fp": 0,
+       "fn": 0,
+       "tn": 404,
+       "precision": null,
+       "precision_ci": null,
+       "recall": null,
+       "recall_ci": null,
+       "f1": null,
+       "f1_ci": null
+      },
+      "occluded_pedestrian": {
+       "tp": 0,
+       "fp": 0,
+       "fn": 34,
+       "tn": 228,
+       "precision": null,
+       "precision_ci": null,
+       "recall": 0.0,
+       "recall_ci": [
+        0.0,
+        0.0
+       ],
+       "f1": 0.0,
+       "f1_ci": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "evidence_copied_from_prompt": {
+      "construction_zone": {
+       "labels": 56,
+       "copied": 37
+      },
+      "occluded_pedestrian": {
+       "labels": 0,
+       "copied": 0
+      }
+     }
+    }
+   },
+   "comparisons": {},
+   "agreement": {}
+  }
+ }
+}

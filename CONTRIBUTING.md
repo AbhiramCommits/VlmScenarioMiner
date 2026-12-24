@@ -15,9 +15,8 @@ good a model is. Its output stays in `out/`, which git ignores.
 1. Put nuScenes-mini in `data/nuscenes/` (`v1.0-mini/` and `samples/CAM_FRONT/`). The licence does not allow
    sharing the images, so never commit them.
 2. `python scripts/make_reference_labels.py` writes the labels from nuScenes' annotations.
-3. Run each prompt with `FRAME_SOURCE=nuscenes VLM_BACKEND=openai`, a `VLM_BASE_URL` and a `VLM_MODEL`:
-   `python scripts/run_inference.py --prompt-version v2 --max-frames 404 --no-dedup`
-4. Copy `out/runs/<prompt>/` to `results/runs/<run>/<prompt>/` and run `python scripts/evaluate_real.py`.
+3. `scripts/run_real_models.sh` serves both models, runs every prompt and writes `results/`. For another model, copy its
+   `run` lines, then run `python scripts/evaluate_real.py`.
 
 ## Rules
 

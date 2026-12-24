@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from vsm.real_eval import agreement, compare, rates, score
+from vsm.real_eval import agreement, compare, copied_evidence, rates, score
 
 CLASS = "construction_zone"
 
@@ -70,3 +70,19 @@ def test_undefined_ratios_are_none() -> None:
 def test_agreement_treats_nominal_as_no_label() -> None:
     assert agreement([said("a", "nominal")], [said("a")]) == 1.0
     assert agreement(PREDICTIONS, [said(p["frame_id"]) for p in PREDICTIONS]) == 0.4
+
+
+def test_copied_evidence_finds_prompt_sentences_only() -> None:
+    def label(evidence: str, confidence: float = 0.9) -> dict:
+        return {"class_name": "construction_zone", "confidence": confidence, "evidence": evidence}
+
+    predictions = [
+        {"labels": [label("Row of orange cones  blocking the right lane.")]},
+        {"labels": [label("two workers beside a digger"), label("cones")]},
+        {"labels": [label("row of orange cones blocking the right lane", confidence=0.2)]},
+    ]
+    prompt = 'name the cue (for example "row of orange cones\n  blocking the right lane").'
+    assert copied_evidence(predictions, prompt, "construction_zone") == {
+        "labels": 3,
+        "copied": 1,
+    }

@@ -11,14 +11,17 @@ from __future__ import annotations
 import json
 import sys
 from collections import Counter
+from dataclasses import fields
 from itertools import combinations
 from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from vsm.datasets import Frame  # noqa: E402
 from vsm.nuscenes_data import SCORED_CLASSES  # noqa: E402
-from vsm.real_eval import agreement, compare, score  # noqa: E402
+from vsm.prompts import load_prompt, render  # noqa: E402
+from vsm.real_eval import agreement, compare, copied_evidence, score  # noqa: E402
 from vsm.taxonomy import HAZARD_CLASSES  # noqa: E402
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
@@ -57,6 +60,11 @@ def describe(run: Path, reference: list, hand: list | None) -> tuple[dict[str, A
             "meta": {key: meta[key] for key in META},
             "frames_flagged": {c: fired[c] for c in HAZARD_CLASSES},
             "reference": score(predictions, reference, SCORED_CLASSES),
+        }
+        frame = Frame(**{f.name: predictions[0].get(f.name) for f in fields(Frame)})
+        out["prompts"][name]["evidence_copied_from_prompt"] = {
+            c: copied_evidence(predictions, " ".join(render(load_prompt(name), frame)), c)
+            for c in COMPARED
         }
         if hand:
             out["prompts"][name]["hand"] = score(predictions, hand, HAZARD_CLASSES)

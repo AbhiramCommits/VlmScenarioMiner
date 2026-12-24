@@ -126,3 +126,18 @@ def agreement(first: Sequence[Record], second: Sequence[Record], threshold: floa
     a, b = answers(first), answers(second)
     shared = a.keys() & b.keys()
     return sum(a[k] == b[k] for k in shared) / len(shared)
+
+
+def copied_evidence(
+    predictions: Sequence[Record], prompt_text: str, name: str, threshold: float = 0.5
+) -> dict[str, int]:
+    """How many labels of one class give a sentence from the prompt as what the model "saw"."""
+    prompt = " ".join(prompt_text.lower().split())
+    texts = [
+        " ".join(item["evidence"].lower().split()).strip(" .")
+        for p in predictions
+        for item in p["labels"]
+        if item["class_name"] == name and item["confidence"] >= threshold
+    ]
+    # Short texts such as "cones" can match the prompt by accident.
+    return {"labels": len(texts), "copied": sum(len(t) > 15 and t in prompt for t in texts)}
