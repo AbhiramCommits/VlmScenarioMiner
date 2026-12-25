@@ -73,6 +73,10 @@ def describe(run: Path, reference: list, hand: list | None) -> tuple[dict[str, A
         out["comparisons"][f"{a}-{b}"] = {
             c: compare(prompts[a], prompts[b], reference, c) for c in COMPARED
         }
+        if hand:
+            out["comparisons"][f"{a}-{b}"]["construction_zone_hand"] = compare(
+                prompts[a], prompts[b], hand, "construction_zone"
+            )
     return out, prompts
 
 
